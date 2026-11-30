@@ -79,6 +79,7 @@
   </div>
   <div class="row">
     <button id="play">재생</button>
+    <button id="copyLink">이 상태 링크 복사</button>
   </div>
 
   <h2><span>실제 컴포넌트</span><span id="compCurve">cubic-bezier(0.15, 0.85, 0.35, 1)</span></h2>
@@ -125,8 +126,45 @@
       el.style.transitionTimingFunction = t;
     });
     compCurve.textContent = `cubic-bezier(${curve})`;
-    curveName.textContent = document.querySelector('#curves button[aria-pressed="true"]').textContent;
-    dotBLabel.textContent = document.querySelector('#curves button[aria-pressed="true"]').textContent;
+    const active = document.querySelector('#curves button[aria-pressed="true"]');
+    const label = active ? active.textContent : 'CUSTOM · URL';
+    curveName.textContent = label;
+    dotBLabel.textContent = label;
+  }
+
+  function syncUrl(){
+    const url = new URL(location.href);
+    url.searchParams.set('c', curve);
+    url.searchParams.set('d', String(dur));
+    history.replaceState(null, '', url);
+  }
+
+  function initFromUrl(){
+    const q = new URLSearchParams(location.search);
+
+    const rawC = (q.get('c') || '').split(',').map(v => Number(v.trim()));
+    if (rawC.length === 4 && rawC.every(v => Number.isFinite(v))) {
+      const [x1, y1, x2, y2] = rawC;
+      const okX = [x1, x2].every(v => v >= 0 && v <= 1);
+      const okY = [y1, y2].every(v => v >= -0.4 && v <= 1.4);
+      if (okX && okY) {
+        curve = rawC.map(v => String(Math.round(v * 100) / 100)).join(',');
+        const match = [...document.querySelectorAll('#curves button')]
+          .find(b => b.dataset.c === curve);
+        [...document.querySelectorAll('#curves button')]
+          .forEach(b => b.setAttribute('aria-pressed', b === match));
+      }
+    }
+
+    const rawD = Number(q.get('d'));
+    if (Number.isFinite(rawD) && rawD >= 80 && rawD <= 400) {
+      dur = Math.round(rawD);
+      const match = [...document.querySelectorAll('#durs button')]
+        .find(b => Number(b.dataset.d) === dur);
+      [...document.querySelectorAll('#durs button')]
+        .forEach(b => b.setAttribute('aria-pressed', b === match));
+      document.getElementById('durName').textContent = dur + 'ms';
+    }
   }
 
   function play(){
@@ -147,7 +185,7 @@
   document.getElementById('curves').addEventListener('click', e => {
     const b = e.target.closest('button'); if(!b) return;
     [...document.querySelectorAll('#curves button')].forEach(x => x.setAttribute('aria-pressed', x === b));
-    curve = b.dataset.c; applySamples(); play();
+    curve = b.dataset.c; applySamples(); syncUrl(); play();
   });
 
   document.getElementById('durs').addEventListener('click', e => {
@@ -155,10 +193,20 @@
     [...document.querySelectorAll('#durs button')].forEach(x => x.setAttribute('aria-pressed', x === b));
     dur = Number(b.dataset.d);
     document.getElementById('durName').textContent = dur + 'ms';
-    applySamples(); play();
+    applySamples(); syncUrl(); play();
   });
 
   document.getElementById('play').addEventListener('click', play);
+
+  document.getElementById('copyLink').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(location.href);
+    const btn = document.getElementById('copyLink');
+    const before = btn.textContent;
+    btn.textContent = '복사됨';
+    setTimeout(() => { btn.textContent = before; }, 1500);
+  });
+
+  initFromUrl();
   dotA.style.transitionDuration = dur + 'ms';
   dotA.style.transitionTimingFunction = BASE;
   applySamples();
