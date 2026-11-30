@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOTION — 이징 비교 · 민들레 공방</title>
+<style>
+  :root{
+    --ink:#161513; --ink-2:#5a564e; --ink-3:#6b665c;
+    --paper:#faf8f3; --paper-2:#f1ede3; --line:#ddd6c7; --accent:#8a5a12;
+    --serif: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+    --sans: Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);line-height:1.6}
+  .wrap{max-width:960px;margin:0 auto;padding:48px 20px 96px}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);
+    display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:10px}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(32px,6vw,48px);line-height:1.15;margin:28px 0 8px;letter-spacing:-.01em}
+  .lede{color:var(--ink-2);max-width:56ch;margin:0 0 28px}
+  h2{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--ink-2);
+    border-top:2px solid var(--ink);padding-top:8px;margin:40px 0 16px;display:flex;justify-content:space-between}
+  .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  button{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+    background:transparent;border:1px solid var(--line);color:var(--ink-2);padding:0 12px;height:44px;cursor:pointer}
+  button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  button:hover{border-color:var(--ink-3)}
+  .tracks{display:grid;gap:18px;margin:12px 0 16px}
+  .tcap{display:flex;justify-content:space-between;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:var(--ink-3);margin-bottom:6px}
+  .track{position:relative;height:56px;border:1px solid var(--line);background:var(--paper-2)}
+  .dot{position:absolute;top:50%;left:8px;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--accent)}
+  .samples{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .sample{border:1px solid var(--line);padding:16px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between}
+  .sample b{font-family:var(--serif);font-size:20px;font-weight:700;display:block;margin-top:8px}
+  .sample .tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ink-3)}
+  .underline{height:1px;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+  .panel{color:var(--ink);opacity:.25;transform:translateY(6px);transition-property:opacity,transform}
+  .card-lift{transition-property:transform}
+  .readout{font-family:var(--mono);font-size:12px;color:var(--ink-2);border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+  .readout strong{color:var(--ink);font-weight:600}
+  footer{margin-top:48px;border-top:1px solid var(--line);padding-top:16px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  a{color:var(--accent);display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker"><span>DEMO · MOTION</span><span>MINDULLE ATELIER</span></div>
+
+  <h1>같은 움직임, 다른 곡선</h1>
+  <p class="lede">위쪽은 지면이 쓰는 골든스냅, 아래쪽은 고른 커브입니다. 같은 150ms라도 곡선이 다르면 도착하는 느낌이 달라집니다. 버튼을 눌러 두 점의 움직임을 비교해 보세요.</p>
+
+  <h2><span>커브</span><span id="curveName">GOLDEN SNAP · 토큰</span></h2>
+  <div class="row" id="curves">
+    <button data-c="0.15,0.85,0.35,1" aria-pressed="true">GOLDEN SNAP · 토큰</button>
+    <button data-c="0.16,1,0.3,1">GOLDEN SNAP · 그래프</button>
+    <button data-c="0.4,0,0.2,1">EASE DEFAULT</button>
+    <button data-c="0,0,0.2,1">EASE OUT</button>
+    <button data-c="0,0,1,1">LINEAR</button>
+  </div>
+
+  <h2><span>시간</span><span id="durName">150ms</span></h2>
+  <div class="row" id="durs">
+    <button data-d="100">100ms</button>
+    <button data-d="150" aria-pressed="true">150ms</button>
+    <button data-d="250">250ms</button>
+  </div>
+
+  <h2><span>궤적</span><span>재생</span></h2>
+  <div class="tracks">
+    <div>
+      <div class="tcap"><span>기준</span><span>GOLDEN SNAP · 토큰</span></div>
+      <div class="track"><div class="dot" id="dotA"></div></div>
+    </div>
+    <div>
+      <div class="tcap"><span>비교</span><span id="dotBLabel">선택한 커브</span></div>
+      <div class="track"><div class="dot" id="dotB"></div></div>
+    </div>
+  </div>
+  <div class="row">
+    <button id="play">재생</button>
+  </div>
+
+  <h2><span>실제 컴포넌트</span><span id="compCurve">cubic-bezier(0.15, 0.85, 0.35, 1)</span></h2>
+  <div class="samples">
+    <div class="sample"><span class="tag">LINK</span><b>사유의 정원</b><div class="underline" id="u1"></div></div>
+    <div class="sample" id="c1"><span class="tag">CARD</span><b>지면 한 장</b><div style="height:1px"></div></div>
+    <div class="sample"><span class="tag">PANEL</span><b class="panel" id="p1">피어나는 문장</b><div style="height:1px"></div></div>
+  </div>
+
+  <p class="readout">
+    기준 <strong>골든스냅 토큰</strong> = cubic-bezier(0.15, 0.85, 0.35, 1) · 시간 3단 100 / 150 / 250ms ·
+    이동은 250ms, 색·투명도는 150ms를 씁니다.
+  </p>
+
+  <footer>민들레 공방 · 모션 데모 · <a href="/">데모 목록</a> · <a href="https://blog.sonagi.space/projects">케이스로 돌아가기</a></footer>
+</div>
+
+<script>
+  const BASE = 'cubic-bezier(0.15, 0.85, 0.35, 1)';
+  let curve = '0.15,0.85,0.35,1';
+  let dur = 150;
+
+  const dotA = document.getElementById('dotA');
+  const dotB = document.getElementById('dotB');
+  const u1 = document.getElementById('u1');
+  const c1 = document.getElementById('c1');
+  const p1 = document.getElementById('p1');
+  const compCurve = document.getElementById('compCurve');
+  const curveName = document.getElementById('curveName');
+  const dotBLabel = document.getElementById('dotBLabel');
+
+  function travel(dot){
+    dot.style.transition = 'none';
+    dot.style.left = '8px';
+    void dot.offsetWidth;
+    dot.style.transition = `left ${dur}ms cubic-bezier(${curve})`;
+    dot.style.left = 'calc(100% - 30px)';
+  }
+
+  function applySamples(){
+    const t = `cubic-bezier(${curve})`;
+    [u1, c1, p1].forEach(el => {
+      el.style.transitionDuration = dur + 'ms';
+      el.style.transitionTimingFunction = t;
+    });
+    compCurve.textContent = `cubic-bezier(${curve})`;
+    curveName.textContent = document.querySelector('#curves button[aria-pressed="true"]').textContent;
+    dotBLabel.textContent = document.querySelector('#curves button[aria-pressed="true"]').textContent;
+  }
+
+  function play(){
+    travel(dotA);
+    travel(dotB);
+    u1.style.transform = 'scaleX(1)';
+    c1.style.transform = 'translateY(-6px)';
+    p1.style.opacity = '1';
+    p1.style.transform = 'translateY(0)';
+    setTimeout(() => {
+      u1.style.transform = 'scaleX(0)';
+      c1.style.transform = 'translateY(0)';
+      p1.style.opacity = '.25';
+      p1.style.transform = 'translateY(6px)';
+    }, dur + 700);
+  }
+
+  document.getElementById('curves').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    [...document.querySelectorAll('#curves button')].forEach(x => x.setAttribute('aria-pressed', x === b));
+    curve = b.dataset.c; applySamples(); play();
+  });
+
+  document.getElementById('durs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    [...document.querySelectorAll('#durs button')].forEach(x => x.setAttribute('aria-pressed', x === b));
+    dur = Number(b.dataset.d);
+    document.getElementById('durName').textContent = dur + 'ms';
+    applySamples(); play();
+  });
+
+  document.getElementById('play').addEventListener('click', play);
+  dotA.style.transitionDuration = dur + 'ms';
+  dotA.style.transitionTimingFunction = BASE;
+  applySamples();
+  play();
+</script>
+</body>
+</html>
