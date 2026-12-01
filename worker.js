@@ -67,6 +67,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // /lab is the public alias for the experiment index. The site already
+    // lives at the root, so keep one canonical URL and redirect the prefix.
+    if (url.pathname === "/lab" || url.pathname.startsWith("/lab/")) {
+      const target = new URL(url);
+      target.pathname = url.pathname.slice(4) || "/";
+      return Response.redirect(target.toString(), 308);
+    }
+
     if (url.pathname !== "/api/vote") {
       return env.ASSETS
         ? env.ASSETS.fetch(request)
