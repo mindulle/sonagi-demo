@@ -25,6 +25,13 @@
 
 값이 없으면 역할의 정본으로 뜬다. `c`·`d`로 정본 밖 값을 강제하면 판정이 `정본 밖`으로 뜬다.
 
+## `/lab` 별칭
+
+실험 표면을 `/lab`으로 부르고 싶을 때를 위해 별칭을 둔다.
+`/lab`과 `/lab/...`은 각각 `/`와 `...`로 **308** 리다이렉트한다. 쿼리는 보존한다.
+
+예: `/lab` → `/` · `/lab/motion/?role=lift` → `/motion/?role=lift`
+
 ## 모션 편집
 
 `/motion/`은 역할을 고르면 그 역할의 정본 조합인지 검사하고, 선택 즉시 모션 파일(JSON)을 보여준다. 정본 밖이면 변수 블록 대신 교정된 부품 코드와 이유를 내보낸다. `/scroll/?studio=1`은 Theatre.js로 키프레임을 만지고 `state.json`을 내려받는다.
@@ -53,4 +60,4 @@ index.html        데모 목록
 motion/index.html 모션 · 이징 비교
 ```
 
-배포: `npx wrangler pages deploy . --project-name sonagi-demo --branch main`
+배포: `npx wrangler deploy` (Workers 프로젝트 `sonagi-demo`, custom domain `demo.sonagi.space`)

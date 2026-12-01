@@ -12,7 +12,7 @@
 ## 이름 규칙
 
 `lab.sonagi.space`는 내부 서비스(`*.lab.sonagi.space`)용 이름이다. 이 저장소의 도메인을 lab으로 바꾸지 않는다.
-공개 이름은 계속 `demo.sonagi.space`다.
+공개 이름은 계속 `demo.sonagi.space`다. 대신 `/lab`과 `/lab/...` 경로를 각각 `/`와 `...`로 308 리다이렉트하는 별칭을 둔다.
 
 ## 배포
 
