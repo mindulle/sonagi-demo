@@ -161,6 +161,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "reveal-16px",
+      "label": "REVEAL 16PX",
+      "meta": "250ms out · 16px+opacity",
+      "parts": [
+        {
+          "target": "chip",
+          "duration": 250,
+          "ease": "out",
+          "keyframes": [
+            {
+              "opacity": 0.0,
+              "transform": "translateY(16px)"
+            },
+            {
+              "opacity": 1.0,
+              "transform": "translateY(0)"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
