@@ -1,6 +1,9 @@
-# sonagi-demo
+# sonagi-demo — demo
+
+**공개 표면:** https://demo.sonagi.space · **Plane:** `DEMO` · **저장소 이름:** `sonagi-demo`
 
 케이스마다 **눌러 볼 수 있는 데모 하나**를 두는 정적 사이트. `demo.sonagi.space`에 배포한다.
+`lab.sonagi.space`는 내부 서비스용 이름이므로 이 사이트의 도메인을 lab으로 바꾸지 않는다.
 
 ## 규칙
 
