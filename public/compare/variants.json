@@ -99,6 +99,68 @@
           ]
         }
       ]
+    },
+    {
+      "id": "series-card-lift",
+      "label": "SERIES LIFT",
+      "meta": "250ms golden · -4px",
+      "parts": [
+        {
+          "target": "chip",
+          "duration": 250,
+          "ease": "golden",
+          "keyframes": [
+            {
+              "transform": "translateY(0)"
+            },
+            {
+              "transform": "translateY(-4px)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "series-card-link",
+      "label": "SERIES LINK",
+      "meta": "150ms default · underline",
+      "parts": [
+        {
+          "target": "line",
+          "duration": 150,
+          "ease": "default",
+          "keyframes": [
+            {
+              "transform": "scaleX(0)"
+            },
+            {
+              "transform": "scaleX(1)"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "wikilink-fade",
+      "label": "WIKILINK FADE",
+      "meta": "150ms out · 6px+opacity",
+      "parts": [
+        {
+          "target": "chip",
+          "duration": 150,
+          "ease": "out",
+          "keyframes": [
+            {
+              "opacity": 0.0,
+              "transform": "translateY(6px)"
+            },
+            {
+              "opacity": 1.0,
+              "transform": "translateY(0)"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
