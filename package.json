@@ -1,0 +1,14 @@
+{
+  "name": "sonagi-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "deploy": "vite build && wrangler deploy"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "wrangler": "^4.169.1"
+  }
+}
