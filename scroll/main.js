@@ -1,4 +1,5 @@
-import { getProject, types } from '@theatre/core';
+import { getProject } from '@theatre/core';
+import rawState from './state.json';
 
 const params = new URLSearchParams(location.search);
 const withStudio = params.has('studio');
@@ -10,15 +11,38 @@ if (withStudio) {
   studio.initialize();
 }
 
-const project = getProject('scroll-demo');
+// state.json이 비어 있으면 넘기지 않는다(빈 객체는 Theatre가 거부한다).
+const hasState = rawState && Object.keys(rawState).length > 0;
+const project = hasState
+  ? getProject('scroll-demo', { state: rawState })
+  : getProject('scroll-demo');
 const sheet = project.sheet('Scene');
 const card = sheet.object('Card', {
-  y: types.number(0, { range: [-120, 120] }),
-  opacity: types.number(1, { range: [0, 1] }),
+  y: 0,
+  opacity: 1,
 });
 
 const el = document.getElementById('card');
 const readout = document.getElementById('readout');
+
+if (withStudio) {
+  const bar = document.createElement('div');
+  bar.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99999;display:flex;gap:8px;font-family:var(--mono);font-size:12px';
+  const btn = document.createElement('button');
+  btn.textContent = 'state 내보내기';
+  btn.style.cssText = 'min-height:44px;padding:0 14px;border:1px solid #161513;background:#faf8f3;color:#161513;cursor:pointer';
+  btn.onclick = () => {
+    const json = studio.createContentOfSaveFile('scroll-demo');
+    const blob = new Blob([JSON.stringify(json, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'state.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+  bar.appendChild(btn);
+  document.body.appendChild(bar);
+}
 
 function paint(v) {
   el.style.transform = `translateY(${v.y}px)`;
@@ -28,14 +52,3 @@ function paint(v) {
 
 card.onValuesChange(paint);
 paint(card.value);
-
-// 스크롤 위치를 시퀀스 위치로 넘긴다. 키프레임은 ?studio에서 만든다.
-const stage = document.querySelector('.stage');
-function onScroll() {
-  const rect = stage.getBoundingClientRect();
-  const total = rect.height + window.innerHeight;
-  const p = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total));
-  sheet.sequence.position = p * sheet.sequence.pointer.length;
-}
-window.addEventListener('scroll', onScroll, { passive: true });
-onScroll();
