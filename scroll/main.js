@@ -25,6 +25,8 @@ const card = sheet.object('Card', {
 const el = document.getElementById('card');
 const readout = document.getElementById('readout');
 
+let schedulePreview = () => {};
+
 if (withStudio) {
   const bar = document.createElement('div');
   bar.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:99999;display:flex;gap:8px;font-family:var(--mono);font-size:12px';
@@ -40,8 +42,30 @@ if (withStudio) {
     a.click();
     URL.revokeObjectURL(a.href);
   };
-  bar.appendChild(btn);
-  document.body.appendChild(bar);
+
+  const view = document.createElement('button');
+  view.textContent = 'state 보기';
+  view.style.cssText = btn.style.cssText;
+  const pre = document.createElement('pre');
+  pre.id = 'statePreview';
+  pre.style.cssText = 'position:fixed;right:16px;bottom:76px;z-index:99999;width:min(420px,calc(100vw - 32px));max-height:40vh;overflow:auto;margin:0;padding:12px;border:1px solid #161513;background:#faf8f3;color:#161513;font-family:var(--mono);font-size:12px;line-height:1.5;white-space:pre-wrap;display:none';
+  let timer = null;
+  const renderPreview = () => {
+    if (pre.style.display === 'none') return;
+    pre.textContent = JSON.stringify(studio.createContentOfSaveFile('scroll-demo'), null, 2);
+  };
+  view.onclick = () => {
+    pre.style.display = pre.style.display === 'none' ? 'block' : 'none';
+    renderPreview();
+  };
+  schedulePreview = () => {
+    if (pre.style.display === 'none') return;
+    clearTimeout(timer);
+    timer = setTimeout(renderPreview, 250);
+  };
+
+  bar.append(btn, view);
+  document.body.append(bar, pre);
 }
 
 function paint(v) {
@@ -50,5 +74,5 @@ function paint(v) {
   readout.textContent = `y ${Math.round(v.y)} · opacity ${v.opacity.toFixed(2)}`;
 }
 
-card.onValuesChange(paint);
+card.onValuesChange(v => { paint(v); schedulePreview(); });
 paint(card.value);
