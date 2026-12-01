@@ -1,5 +1,35 @@
-const VARIANTS = new Set(["link", "lift", "lift-link", "fade"]);
+// 변주 목록은 /compare/variants.json이 정본이다. motion_variant가 새 변주를
+// 배포하면 투표도 자동으로 열린다. ASSETS 조회가 실패할 때만 기본 4개로 돌아간다.
+const FALLBACK = ["link", "lift", "lift-link", "fade"];
+const ID_RE = /^[a-z0-9][a-z0-9-]{1,23}$/;
+const CACHE_MS = 60_000;
 const VOTER_RE = /^[a-zA-Z0-9_-]{8,64}$/;
+
+let idCache = { ids: null, at: 0 };
+
+async function variantIds(env) {
+  const now = Date.now();
+  if (idCache.ids && now - idCache.at < CACHE_MS) return idCache.ids;
+  let ids = [];
+  if (env.ASSETS) {
+    try {
+      const res = await env.ASSETS.fetch(
+        new Request("https://demo.sonagi.space/compare/variants.json"),
+      );
+      if (res.ok) {
+        const data = await res.json();
+        ids = (data.variants || [])
+          .map((variant) => variant && variant.id)
+          .filter((id) => typeof id === "string" && ID_RE.test(id));
+      }
+    } catch {
+      ids = [];
+    }
+  }
+  if (!ids.length) ids = FALLBACK.slice();
+  idCache = { ids: new Set(ids), at: now };
+  return idCache.ids;
+}
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -15,8 +45,8 @@ const json = (data, status = 200) =>
 
 const pairKey = (a, b) => `votes:${[a, b].sort().join("|")}`;
 
-const validPair = (a, b) =>
-  Boolean(a && b && a !== b && VARIANTS.has(a) && VARIANTS.has(b));
+const validPair = (a, b, ids) =>
+  Boolean(a && b && a !== b && ID_RE.test(a) && ID_RE.test(b) && ids.has(a) && ids.has(b));
 
 const countsOf = (data, a, b) => ({
   [a]: data[a] || 0,
@@ -56,7 +86,8 @@ export default {
 
     const a = url.searchParams.get("a") || "";
     const b = url.searchParams.get("b") || "";
-    if (!validPair(a, b)) {
+    const ids = await variantIds(env);
+    if (!validPair(a, b, ids)) {
       return json({ error: "invalid_pair" }, 400);
     }
 

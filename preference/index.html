@@ -318,20 +318,16 @@
     </div>
 
     <script type="module">
-      const ALLOWED = new Set(["link", "lift", "lift-link", "fade"]);
       const PAIR_KEY = "pref:pair";
       const VOTER_KEY = "pref:voter";
 
       const q = new URLSearchParams(location.search);
-      const pick = (value, fallback) => (ALLOWED.has(value) ? value : fallback);
-      const pair = {
-        a: pick(q.get("a"), "link"),
-        b: pick(q.get("b"), "lift-link"),
-      };
-      if (pair.a === pair.b) pair.b = pair.a === "link" ? "lift-link" : "link";
+      const requested = { a: q.get("a") || "", b: q.get("b") || "" };
 
-      const labels = Math.random() < 0.5 ? ["a", "b"] : ["b", "a"];
-      const labelVariant = { A: pair[labels[0]], B: pair[labels[1]] };
+      // 정본은 /compare/variants.json이다. init()에서 읽은 뒤 pair를 확정하므로
+      // motion_variant로 새 변주를 배포하면 이 페이지에서 바로 투표할 수 있다.
+      let pair = { a: "link", b: "lift-link" };
+      let labelVariant = { A: "link", B: "lift-link" };
 
       const sideA = document.querySelector("#side-a");
       const sideB = document.querySelector("#side-b");
@@ -507,11 +503,23 @@
         eases = data.eases || {};
         for (const variant of data.variants || [])
           variants[variant.id] = variant;
-        if (!variants[pair.a] || !variants[pair.b]) {
+        const ids = Object.keys(variants);
+        if (ids.length < 2) {
           verdict.classList.add("bad");
           verdict.textContent = "변주를 찾지 못했습니다.";
           return;
         }
+        const defaultA = ids.includes("link") ? "link" : ids[0];
+        const defaultB = ids.includes("lift-link")
+          ? "lift-link"
+          : ids.find((id) => id !== defaultA);
+        pair = {
+          a: ids.includes(requested.a) ? requested.a : defaultA,
+          b: ids.includes(requested.b) ? requested.b : defaultB,
+        };
+        if (pair.a === pair.b) pair.b = ids.find((id) => id !== pair.a);
+        const labels = Math.random() < 0.5 ? ["a", "b"] : ["b", "a"];
+        labelVariant = { A: pair[labels[0]], B: pair[labels[1]] };
         startLoop();
         const saved = JSON.parse(localStorage.getItem(PAIR_KEY) || "null");
         if (saved && saved.a === pair.a && saved.b === pair.b) {
