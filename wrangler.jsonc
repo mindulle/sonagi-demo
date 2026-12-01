@@ -1,13 +1,18 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sonagi-demo",
+  "main": "worker.js",
   "compatibility_date": "2026-11-27",
   "observability": {
     "enabled": true
   },
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "binding": "ASSETS"
   },
+  "kv_namespaces": [
+    { "binding": "VOTES", "id": "e0d0db700a214fba8212fda382b90af6" }
+  ],
   "routes": [
     { "pattern": "demo.sonagi.space", "custom_domain": true }
   ]

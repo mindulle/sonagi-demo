@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PREFERENCE — 모션 A/B · 민들레 공방</title>
+    <style>
+      :root {
+        --ink: #161513;
+        --ink-2: #5a564e;
+        --ink-3: #6b665c;
+        --paper: #faf8f3;
+        --paper-2: #f1ede3;
+        --line: #ddd6c7;
+        --accent: #8a5a12;
+        --serif: "Cormorant Garamond", "Noto Serif KR", Georgia, serif;
+        --sans:
+          Pretendard, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic",
+          sans-serif;
+        --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: var(--sans);
+        line-height: 1.6;
+      }
+      .wrap {
+        max-width: 960px;
+        margin: 0 auto;
+        padding: 48px 20px 96px;
+      }
+      .kicker {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 10px;
+      }
+      h1 {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: clamp(32px, 6vw, 48px);
+        line-height: 1.15;
+        margin: 28px 0 8px;
+        letter-spacing: -0.01em;
+      }
+      .lede {
+        color: var(--ink-2);
+        max-width: 56ch;
+        margin: 0 0 28px;
+      }
+      h2 {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        border-top: 2px solid var(--ink);
+        padding-top: 8px;
+        margin: 40px 0 16px;
+        display: flex;
+        justify-content: space-between;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      button {
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: transparent;
+        border: 1px solid var(--line);
+        color: var(--ink-2);
+        padding: 0 14px;
+        height: 44px;
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--ink-3);
+      }
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button.primary {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      button[disabled] {
+        cursor: not-allowed;
+        border-color: var(--line);
+        color: var(--ink-3);
+      }
+      .sides {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .side {
+        border: 1px solid var(--line);
+        padding: 10px;
+        background: var(--paper-2);
+      }
+      .side .tag {
+        display: flex;
+        justify-content: space-between;
+        font-family: var(--mono);
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        margin-bottom: 8px;
+      }
+      .track {
+        position: relative;
+        height: 132px;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        overflow: hidden;
+      }
+      .chip {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 180px;
+        height: 56px;
+        margin-left: -90px;
+        margin-top: -28px;
+        border: 1px solid var(--ink);
+        background: var(--paper);
+        display: flex;
+        align-items: flex-end;
+      }
+      .line {
+        display: block;
+        width: 100%;
+        height: 2px;
+        background: var(--accent);
+        transform: scaleX(0);
+        transform-origin: left;
+      }
+      .verdict {
+        font-family: var(--mono);
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0 0 12px;
+        padding: 8px 10px;
+        border-left: 2px solid var(--accent);
+        background: var(--paper-2);
+        color: var(--ink-2);
+      }
+      .verdict.bad {
+        color: var(--accent);
+        font-weight: 600;
+      }
+      .result {
+        display: none;
+      }
+      .result.show {
+        display: block;
+      }
+      .bars {
+        display: grid;
+        gap: 10px;
+        margin: 12px 0 16px;
+      }
+      .bar {
+        display: grid;
+        grid-template-columns: minmax(120px, 1.2fr) 1fr minmax(48px, auto);
+        gap: 10px;
+        align-items: center;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .bar .meter {
+        display: block;
+        height: 10px;
+        background: var(--paper-2);
+        border: 1px solid var(--line);
+      }
+      .bar .fill {
+        display: block;
+        height: 100%;
+        background: var(--accent);
+        width: 0;
+      }
+      .bar .pct {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .note {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-3);
+        margin: 0 0 16px;
+      }
+      .readout {
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-2);
+        border-top: 1px solid var(--line);
+        margin-top: 20px;
+        padding-top: 12px;
+      }
+      .readout strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      footer {
+        margin-top: 48px;
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        font-family: var(--mono);
+        font-size: 12px;
+        color: var(--ink-3);
+      }
+      a {
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      @media (max-width: 520px) {
+        .chip {
+          width: 110px;
+          margin-left: -55px;
+          height: 44px;
+          margin-top: -22px;
+        }
+        .track {
+          height: 112px;
+        }
+        .bar {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .verdict {
+          outline: 1px dashed var(--line);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="kicker">
+        <span>DEMO · PREFERENCE</span><span>MINDULLE ATELIER</span>
+      </div>
+
+      <h1>어느 쪽이 더 자연스러운가요?</h1>
+      <p class="lede">
+        같은 동작, 다른 모션. 이름을 숨기고 A와 B를 함께 재생합니다. 더
+        자연스럽게 느껴지는 쪽을 골라 주세요. 익명으로 집계됩니다.
+      </p>
+
+      <h2><span>비교</span><span id="pairNo">PAIR 01</span></h2>
+      <div class="sides">
+        <div class="side" id="side-a">
+          <div class="tag"><span>A</span><span>BLIND</span></div>
+          <div class="track">
+            <div class="chip"><span class="line"></span></div>
+          </div>
+        </div>
+        <div class="side" id="side-b">
+          <div class="tag"><span>B</span><span>BLIND</span></div>
+          <div class="track">
+            <div class="chip"><span class="line"></span></div>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top: 16px">
+        <button id="play" class="primary">다시 재생</button>
+        <button id="stop" disabled>자동 반복 끄기</button>
+      </div>
+
+      <h2><span>투표</span><span id="voteNo">0 VOTES</span></h2>
+      <p class="verdict" id="verdict" role="status" aria-live="polite">
+        A와 B를 본 뒤 하나를 고르세요. 투표 전에는 이름을 공개하지 않습니다.
+      </p>
+      <div class="row" id="votes">
+        <button data-choice="A">A가 낫다</button>
+        <button data-choice="tie">비슷하다</button>
+        <button data-choice="B">B가 낫다</button>
+      </div>
+
+      <div class="result" id="result">
+        <h2><span>결과</span><span id="resultTotal">n=0</span></h2>
+        <div class="bars" id="bars"></div>
+        <p class="note" id="reveal"></p>
+        <p class="note">
+          표본이 20 미만이면 참고용입니다. 한 사람은 한 번만 투표할 수 있습니다.
+        </p>
+      </div>
+
+      <p class="readout">
+        기준 <strong>골든스냅 토큰</strong> = cubic-bezier(0.15, 0.85, 0.35, 1)
+        · 시간 3단 100 / 150 / 250ms
+      </p>
+
+      <footer>
+        민들레 공방 · 모션 선호도 · <a href="/">데모 목록</a> ·
+        <a href="/motion/">모션 편집</a>
+      </footer>
+    </div>
+
+    <script type="module">
+      const ALLOWED = new Set(["link", "lift", "lift-link", "fade"]);
+      const PAIR_KEY = "pref:pair";
+      const VOTER_KEY = "pref:voter";
+
+      const q = new URLSearchParams(location.search);
+      const pick = (value, fallback) => (ALLOWED.has(value) ? value : fallback);
+      const pair = {
+        a: pick(q.get("a"), "link"),
+        b: pick(q.get("b"), "lift-link"),
+      };
+      if (pair.a === pair.b) pair.b = pair.a === "link" ? "lift-link" : "link";
+
+      const labels = Math.random() < 0.5 ? ["a", "b"] : ["b", "a"];
+      const labelVariant = { A: pair[labels[0]], B: pair[labels[1]] };
+
+      const sideA = document.querySelector("#side-a");
+      const sideB = document.querySelector("#side-b");
+      const verdict = document.getElementById("verdict");
+      const result = document.getElementById("result");
+      const bars = document.getElementById("bars");
+      const reveal = document.getElementById("reveal");
+      const playButton = document.getElementById("play");
+      const stopButton = document.getElementById("stop");
+      const votes = document.getElementById("votes");
+
+      let variants = {};
+      let eases = {};
+      let timer = null;
+      let running = true;
+
+      const reduce = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      function voterId() {
+        let id = localStorage.getItem(VOTER_KEY);
+        if (!id) {
+          id = (
+            crypto.randomUUID
+              ? crypto.randomUUID()
+              : String(Date.now()) + Math.random().toString(16).slice(2)
+          ).replace(/-/g, "");
+          localStorage.setItem(VOTER_KEY, id);
+        }
+        return id;
+      }
+
+      function animateSide(root, variantId) {
+        const variant = variants[variantId];
+        if (!variant) return;
+        root.querySelectorAll(".chip,.line").forEach((el) => {
+          el.getAnimations().forEach((a) => a.cancel());
+        });
+        for (const part of variant.parts || []) {
+          const target =
+            part.target === "line"
+              ? root.querySelector(".line")
+              : root.querySelector(".chip");
+          if (!target) continue;
+          target.animate(part.keyframes, {
+            duration: part.duration,
+            easing: eases[part.ease] || part.ease,
+            fill: "both",
+          });
+        }
+      }
+
+      function play() {
+        animateSide(sideA, labelVariant.A);
+        animateSide(sideB, labelVariant.B);
+      }
+
+      function startLoop() {
+        running = true;
+        stopButton.disabled = false;
+        play();
+        clearInterval(timer);
+        if (!reduce) timer = setInterval(play, 2200);
+        if (reduce)
+          verdict.textContent =
+            "모션 감속 설정이 켜져 있어 자동 반복을 멈췄습니다. 다시 재생으로 확인하세요.";
+      }
+
+      function stopLoop() {
+        running = false;
+        stopButton.disabled = true;
+        clearInterval(timer);
+        timer = null;
+      }
+
+      function pct(n, total) {
+        return total ? Math.round((n / total) * 1000) / 10 : 0;
+      }
+
+      function renderResult(data, picked) {
+        const total = data.total || 0;
+        const entries = [
+          {
+            key: "A",
+            variant: labelVariant.A,
+            count: data.counts[labelVariant.A] || 0,
+          },
+          {
+            key: "B",
+            variant: labelVariant.B,
+            count: data.counts[labelVariant.B] || 0,
+          },
+          { key: "tie", variant: "tie", count: data.counts.tie || 0 },
+        ];
+        bars.innerHTML = entries
+          .map((entry) => {
+            const label =
+              entry.key === "tie"
+                ? "비슷함"
+                : `${entry.key} · ${variants[entry.variant]?.label || entry.variant}`;
+            const p = pct(entry.count, total);
+            return `<div class="bar"><span>${label}</span><span class="meter"><span class="fill" style="width:${p}%"></span></span><span class="pct">${p}%</span></div>`;
+          })
+          .join("");
+        document.getElementById("resultTotal").textContent = `n=${total}`;
+        document.getElementById("voteNo").textContent = `${total} VOTES`;
+        const pickedName =
+          picked === "tie"
+            ? "비슷함"
+            : `${picked} (${variants[labelVariant[picked]]?.label || ""})`;
+        reveal.textContent = `A = ${variants[labelVariant.A]?.label || labelVariant.A} · B = ${variants[labelVariant.B]?.label || labelVariant.B} · 내 선택: ${pickedName}`;
+        result.classList.add("show");
+        votes.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        verdict.classList.remove("bad");
+        verdict.textContent = picked
+          ? "투표를 기록했습니다. 익명 집계라 같은 사람은 한 번만 반영됩니다."
+          : "이미 투표한 쌍입니다. 집계만 보여줍니다.";
+      }
+
+      async function loadTally() {
+        const res = await fetch(
+          `/api/vote?a=${encodeURIComponent(pair.a)}&b=${encodeURIComponent(pair.b)}`,
+        );
+        if (!res.ok) throw new Error("tally");
+        return res.json();
+      }
+
+      async function vote(choice) {
+        const chosen = choice === "tie" ? "tie" : labelVariant[choice];
+        const apiChoice =
+          chosen === "tie" ? "tie" : chosen === pair.a ? "a" : "b";
+        votes.querySelectorAll("button").forEach((b) => (b.disabled = true));
+        verdict.classList.remove("bad");
+        verdict.textContent = "기록 중…";
+        try {
+          const res = await fetch(
+            `/api/vote?a=${encodeURIComponent(pair.a)}&b=${encodeURIComponent(pair.b)}`,
+            {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({ choice: apiChoice, voter: voterId() }),
+            },
+          );
+          const data = await res.json();
+          if (res.status === 409) {
+            localStorage.setItem(
+              PAIR_KEY,
+              JSON.stringify({ a: pair.a, b: pair.b, choice, at: Date.now() }),
+            );
+            renderResult(data, null);
+            return;
+          }
+          if (!res.ok) throw new Error(data.error || "vote");
+          localStorage.setItem(
+            PAIR_KEY,
+            JSON.stringify({ a: pair.a, b: pair.b, choice, at: Date.now() }),
+          );
+          renderResult(data, choice);
+        } catch (e) {
+          verdict.classList.add("bad");
+          verdict.textContent =
+            "집계 서버에 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+          votes.querySelectorAll("button").forEach((b) => (b.disabled = false));
+        }
+      }
+
+      async function init() {
+        const res = await fetch("/compare/variants.json", {
+          cache: "no-store",
+        });
+        const data = await res.json();
+        eases = data.eases || {};
+        for (const variant of data.variants || [])
+          variants[variant.id] = variant;
+        if (!variants[pair.a] || !variants[pair.b]) {
+          verdict.classList.add("bad");
+          verdict.textContent = "변주를 찾지 못했습니다.";
+          return;
+        }
+        startLoop();
+        const saved = JSON.parse(localStorage.getItem(PAIR_KEY) || "null");
+        if (saved && saved.a === pair.a && saved.b === pair.b) {
+          stopLoop();
+          try {
+            renderResult(await loadTally(), saved.choice);
+          } catch {
+            /* 집계가 없어도 투표는 막는다 */
+            votes
+              .querySelectorAll("button")
+              .forEach((b) => (b.disabled = true));
+            verdict.textContent = "이미 투표한 쌍입니다.";
+          }
+        }
+      }
+
+      document.getElementById("play").addEventListener("click", () => {
+        if (!running) startLoop();
+        else play();
+      });
+      stopButton.addEventListener("click", stopLoop);
+      votes.addEventListener("click", (e) => {
+        const b = e.target.closest("button");
+        if (!b || b.disabled) return;
+        stopLoop();
+        vote(b.dataset.choice);
+      });
+
+      init().catch(() => {
+        verdict.classList.add("bad");
+        verdict.textContent = "데모 데이터를 불러오지 못했습니다.";
+      });
+    </script>
+  </body>
+</html>

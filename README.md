@@ -39,6 +39,10 @@
 `target`은 `chip` 또는 `line`, `ease`는 같은 파일의 `eases` 키를 쓴다.
 비교 보드는 게이트웨이의 `compare_motion`(MCP) 또는 `compare_motion.py`가 만든다.
 
+## 선호도 A/B
+
+`/preference/`는 이름을 숨긴 두 변주를 나란히 재생하고 더 자연스러운 쪽을 투표받는다. `?a=link&b=lift-link`로 쌍을 바꾼다. 표는 Cloudflare KV(`VOTES`)에 익명으로 쌓이고 `worker.js`의 `/api/vote`가 집계한다. 한 사람은 localStorage의 익명 id로 한 번만 투표한다.
+
 ## 구조
 
 ```
