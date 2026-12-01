@@ -99,46 +99,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "qa-batch-a",
-      "label": "QA A",
-      "meta": "250ms · golden snap",
-      "parts": [
-        {
-          "target": "chip",
-          "duration": 250,
-          "ease": "golden",
-          "keyframes": [
-            {
-              "transform": "translateY(0)"
-            },
-            {
-              "transform": "translateY(-4px)"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "qa-batch-b",
-      "label": "QA B",
-      "meta": "200ms · golden snap",
-      "parts": [
-        {
-          "target": "chip",
-          "duration": 200,
-          "ease": "golden",
-          "keyframes": [
-            {
-              "transform": "translateY(0)"
-            },
-            {
-              "transform": "translateY(-8px)"
-            }
-          ]
-        }
-      ]
     }
   ]
 }
