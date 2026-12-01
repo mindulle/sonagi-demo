@@ -89,6 +89,12 @@
     <div class="sample"><span class="tag">PANEL</span><b class="panel" id="p1">피어나는 문장</b><div style="height:1px"></div></div>
   </div>
 
+  <h2><span>적용</span><span>CSS 변수</span></h2>
+  <pre id="varBlock" style="margin:0 0 12px;padding:14px;border:1px solid var(--line);background:var(--paper-2);font-family:var(--mono);font-size:12px;line-height:1.7;overflow-x:auto;color:var(--ink)"></pre>
+  <div class="row">
+    <button id="copyVars">변수 복사</button>
+  </div>
+
   <p class="readout">
     기준 <strong>골든스냅 토큰</strong> = cubic-bezier(0.15, 0.85, 0.35, 1) · 시간 3단 100 / 150 / 250ms ·
     이동은 250ms, 색·투명도는 150ms를 씁니다.
@@ -130,6 +136,21 @@
     const label = active ? active.textContent : 'CUSTOM · URL';
     curveName.textContent = label;
     dotBLabel.textContent = label;
+    renderVars();
+  }
+
+  function varText(){
+    return [
+      `/* 이 섹션에만 적용 */`,
+      `.scope {`,
+      `  --motion-ease: cubic-bezier(${curve});`,
+      `  --motion-duration: ${dur}ms;`,
+      `}`,
+    ].join('\n');
+  }
+
+  function renderVars(){
+    document.getElementById('varBlock').textContent = varText();
   }
 
   function syncUrl(){
@@ -197,6 +218,14 @@
   });
 
   document.getElementById('play').addEventListener('click', play);
+
+  document.getElementById('copyVars').addEventListener('click', async () => {
+    await navigator.clipboard.writeText(varText());
+    const btn = document.getElementById('copyVars');
+    const before = btn.textContent;
+    btn.textContent = '복사됨';
+    setTimeout(() => { btn.textContent = before; }, 1500);
+  });
 
   document.getElementById('copyLink').addEventListener('click', async () => {
     await navigator.clipboard.writeText(location.href);
