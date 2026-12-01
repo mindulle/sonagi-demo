@@ -21,6 +21,19 @@
 
 값이 없거나 잘못되면 정본(골든스냅 토큰 · 150ms)으로 뜬다.
 
+## 변주 추가
+
+`public/compare/variants.json`에 항목을 넣고 배포하면 끝이다. 코드 수정은 필요 없다.
+
+```json
+{ "id": "shake", "label": "SHAKE", "meta": "200ms · ease-out",
+  "parts": [{ "target": "chip", "duration": 200, "ease": "out",
+              "keyframes": [{ "transform": "translateX(0)" }, { "transform": "translateX(4px)" }] }] }
+```
+
+`target`은 `chip` 또는 `line`, `ease`는 같은 파일의 `eases` 키를 쓴다.
+비교 보드는 게이트웨이의 `compare_motion`(MCP) 또는 `compare_motion.py`가 만든다.
+
 ## 구조
 
 ```

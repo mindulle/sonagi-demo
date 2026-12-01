@@ -1,0 +1,47 @@
+{
+  "eases": {
+    "golden": "cubic-bezier(0.15,0.85,0.35,1)",
+    "default": "cubic-bezier(0.4,0,0.2,1)",
+    "out": "cubic-bezier(0,0,0.2,1)"
+  },
+  "variants": [
+    {
+      "id": "link",
+      "label": "LINK",
+      "meta": "150ms · ease-default",
+      "parts": [
+        { "target": "line", "duration": 150, "ease": "default",
+          "keyframes": [{ "transform": "scaleX(0)" }, { "transform": "scaleX(1)" }] }
+      ]
+    },
+    {
+      "id": "lift",
+      "label": "LIFT",
+      "meta": "250ms · golden snap",
+      "parts": [
+        { "target": "chip", "duration": 250, "ease": "golden",
+          "keyframes": [{ "transform": "translateY(0)" }, { "transform": "translateY(-6px)" }] }
+      ]
+    },
+    {
+      "id": "lift-link",
+      "label": "LIFT + LINK",
+      "meta": "250 / 150ms",
+      "parts": [
+        { "target": "chip", "duration": 250, "ease": "golden",
+          "keyframes": [{ "transform": "translateY(0)" }, { "transform": "translateY(-6px)" }] },
+        { "target": "line", "duration": 150, "ease": "default",
+          "keyframes": [{ "transform": "scaleX(0)" }, { "transform": "scaleX(1)" }] }
+      ]
+    },
+    {
+      "id": "fade",
+      "label": "FADE",
+      "meta": "150ms · ease-out",
+      "parts": [
+        { "target": "chip", "duration": 150, "ease": "out",
+          "keyframes": [{ "opacity": 0.25, "transform": "translateY(6px)" }, { "opacity": 1, "transform": "translateY(0)" }] }
+      ]
+    }
+  ]
+}
