@@ -9,6 +9,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         motion: resolve(import.meta.dirname, 'motion/index.html'),
+        scroll: resolve(import.meta.dirname, 'scroll/index.html'),
       },
     },
   },

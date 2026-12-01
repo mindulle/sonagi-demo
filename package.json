@@ -10,5 +10,9 @@
   "devDependencies": {
     "vite": "^7.1.0",
     "wrangler": "^4.169.1"
+  },
+  "dependencies": {
+    "@theatre/core": "^0.7.2",
+    "@theatre/studio": "^0.7.2"
   }
 }
