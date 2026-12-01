@@ -28,3 +28,14 @@ function paint(v) {
 
 card.onValuesChange(paint);
 paint(card.value);
+
+// 스크롤 위치를 시퀀스 위치로 넘긴다. 키프레임은 ?studio에서 만든다.
+const stage = document.querySelector('.stage');
+function onScroll() {
+  const rect = stage.getBoundingClientRect();
+  const total = rect.height + window.innerHeight;
+  const p = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / total));
+  sheet.sequence.position = p * sheet.sequence.pointer.length;
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+onScroll();
